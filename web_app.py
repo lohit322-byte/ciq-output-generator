@@ -35,7 +35,7 @@ if st.button("Generate CIQ workbook", type="primary", disabled=not all(uploads.v
                 path.write_bytes(upload.getvalue())
                 paths[label] = path
             rows = read_csv(paths["CSV input"])
-            output = root / f"{output_circle_prefix(rows)}_CIQ_Output.xlsx"
+            output = root / f"{output_circle_prefix(rows)}_CIQ_Output_{datetime.now():%d%m%y}.xlsx"
             with st.status("Generating workbook...", expanded=True) as status:
                 count, problems = generate(
                     paths["CSV input"], paths["E2E Summary"],
