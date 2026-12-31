@@ -187,6 +187,8 @@ def e2e_enabled(target: str, csv_row: dict[str, str]) -> bool:
     normalized_target = norm(target)
     if normalized_target == norm("srbts_vlan_id_oam"):
         return any(csv_row.get(flag, "").strip().upper() == "Y" for flag in ("mplaneipv4", "mplaneipv6"))
+    if normalized_target in {norm("lnbts_vlan_id_4g_c"), norm("lnbts_vlan_id_4g_u")}:
+        return any(csv_row.get(flag, "").strip().upper() == "Y" for flag in ("4gipv4", "4gipv6"))
     flag = next((value for key, value in E2E_FLAG_BY_TARGET.items() if norm(key) == normalized_target), None)
     if flag in {"2gipv4", "4gipv4", "4gipv6"}:
         return csv_row.get(flag, "").strip().upper() == "Y"
@@ -196,6 +198,7 @@ def e2e_enabled(target: str, csv_row: dict[str, str]) -> bool:
 E2E_PREFERRED_TARGETS = {
     "srbts_vlan_id_oam", "srbts_ip_sbts_oam_ipv4", "srbts_ip_gw_sbts_oam_ipv4", "srbts_mask_sbts_oam_ipv4",
     "srbts_vlan_id_2g", "srbts_ip_sbts_2g", "srbts_ip_gw_sbts_2g", "srbts_mask_sbts_2g",
+    "lnbts_vlan_id_4g_c", "lnbts_vlan_id_4g_u",
 }
 
 MASK_PREFIX_TARGETS = {
@@ -473,6 +476,10 @@ def append_records(ws, records: list[dict[str, Any]], csv_by_code: dict[str, dic
             if header == "srbtsipomusig" and isinstance(value, str):
                 value = value.replace("\"", "").replace("'", "").strip()
             if header in two_g_fields and csv_row.get("2g", "").strip().upper() != "Y":
+                value = None
+            if header in {"nbiotmode", "lnrelgci", "lnrelglac"} and not any(
+                csv_row.get(flag, "").strip().upper() == "Y" for flag in ("2gipv4", "2gipv6")
+            ):
                 value = None
             if ws.title == "srbts" and header == "srbtsconfiguration":
                 value = None
