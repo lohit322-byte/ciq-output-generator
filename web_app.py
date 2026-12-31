@@ -14,7 +14,7 @@ st.markdown(
     "<h2 style='color:#0066CC; margin-top:-12px;'>Nokia</h2>",
     unsafe_allow_html=True,
 )
-
+from datetime import datetime
 
 
 uploads = {
