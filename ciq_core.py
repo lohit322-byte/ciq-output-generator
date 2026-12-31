@@ -60,10 +60,10 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "nrbts_name": ("NRBTS Name", "nrbts_name"),
     "lnbts_tce_ip": ("TCEIP Address (V4/V6)", "lnbts_tce_ip"),
     "lnbts_tceip": ("TCEIP Address (V4/V6)",),
-    "srbts_vlan_id_oam": ("CODE_IP_SERVICE_PLANNING_5G_OAM_VLAN_IPV6",),
-    "srbts_ip_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_IP_IPV4",),
-    "srbts_ip_gw_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_GW_IPV4",),
-    "srbts_mask_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_SUBNET_IPV4",),
+    "srbts_vlan_id_oam": ("CODE_IP_SERVICE_PLANNING_4G_OAM_VLAN_IPV4", "CODE_IP_SERVICE_PLANNING_2G_OAM_VLAN_IPV4"),
+    "srbts_ip_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_IP_IPV4", "CODE_IP_SERVICE_PLANNING_2G_OAM_IP_IPV4"),
+    "srbts_ip_gw_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_GW_IPV4", "CODE_IP_SERVICE_PLANNING_2G_OAM_GW_IPV4"),
+    "srbts_mask_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_SUBNET_IPV4", "CODE_IP_SERVICE_PLANNING_2G_OAM_SUBNET_IPV4"),
     "srbts_ip_sbts_oam_ipv6": (
         "CODE_IP_SERVICE_PLANNING_4G_OAM_IP_IPV6",
         "CODE_IP_SERVICE_PLANNING_5G_OAM_IP_IPV6",
@@ -73,10 +73,10 @@ ALIASES: dict[str, tuple[str, ...]] = {
         "CODE_IP_SERVICE_PLANNING_5G_OAM_GW_IPV6",
     ),
     "srbts_mask_sbts_oam_ipv6": ("CODE_IP_SERVICE_PLANNING_5G_OAM_SUBNET_IPV6",),
-    "srbts_vlan_id_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_VLAN_IPV4",),
-    "srbts_ip_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_IP_IPV4",),
-    "srbts_ip_gw_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_GW_IPV4",),
-    "srbts_mask_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_SUBNET_IPV4",),
+    "srbts_vlan_id_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_VLAN_IPV4", "CODE_IP_SERVICE_PLANNING_2G_BTS_VLAN_IPV4"),
+    "srbts_ip_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_IP_IPV4", "CODE_IP_SERVICE_PLANNING_2G_BTS_IP_IPV6"),
+    "srbts_ip_gw_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_GW_IPV4", "CODE_IP_SERVICE_PLANNING_2G_BTS_GW_IPV6"),
+    "srbts_mask_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_SUBNET_IPV4", "CODE_IP_SERVICE_PLANNING_2G_BTS_SUBNET_IPV6"),
     "lnbts_vlan_id_4g_c": ("CODE_IP_SERVICE_PLANNING_4G_S1C_VLAN_IPV4",),
     "lnbts_ip_sbts_4g_c_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_S1C_IP_IPV4",),
     "lnbts_ip_gw_sbts_4g_c_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_S1C_GW_IPV4",),
@@ -192,6 +192,11 @@ def e2e_enabled(target: str, csv_row: dict[str, str]) -> bool:
         return csv_row.get(flag, "").strip().upper() == "Y"
     return flag is None or csv_row.get(flag, "").strip().upper() == "Y"
 
+
+E2E_PREFERRED_TARGETS = {
+    "srbts_vlan_id_oam", "srbts_ip_sbts_oam_ipv4", "srbts_ip_gw_sbts_oam_ipv4", "srbts_mask_sbts_oam_ipv4",
+    "srbts_vlan_id_2g", "srbts_ip_sbts_2g", "srbts_ip_gw_sbts_2g", "srbts_mask_sbts_2g",
+}
 
 MASK_PREFIX_TARGETS = {
     "srbts_mask_sbts_oam_ipv4",
@@ -380,6 +385,10 @@ def make_output_record(sheet: str, record: dict[str, Any], csv_row: dict[str, st
             value = "/".join(ids) if ids else None
         else:
             value = get(record, target)
+        if e2e_enabled(target, csv_row) and target in E2E_PREFERRED_TARGETS:
+            e2e_value = get_from_headings(e2e, ALIASES.get(target, (target,)))
+            if e2e_value is not None:
+                value = e2e_value
         if target in MASK_PREFIX_TARGETS and e2e_enabled(target, csv_row):
             e2e_value = get_from_headings(e2e, ALIASES.get(target, (target,)))
             if e2e_value is not None:
