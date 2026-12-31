@@ -10,8 +10,8 @@ from ciq_core import generate, output_circle_prefix, read_csv
 
 st.set_page_config(page_title="CIQ Output Generator", page_icon="📊")
 st.title("CIQ Output Generator")
-st.write("Upload the four input files to generate and download a CIQ workbook.")
-st.info("Files are processed for this session and are not added to the GitHub repository.")
+
+
 
 uploads = {
     "CSV input": st.file_uploader("CSV input", type=["csv"]),
