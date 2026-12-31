@@ -60,10 +60,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "nrbts_name": ("NRBTS Name", "nrbts_name"),
     "lnbts_tce_ip": ("TCEIP Address (V4/V6)", "lnbts_tce_ip"),
     "lnbts_tceip": ("TCEIP Address (V4/V6)",),
-    "srbts_vlan_id_oam": (
-        "CODE_IP_SERVICE_PLANNING_4G_OAM_VLAN_IPV4",
-        "CODE_IP_SERVICE_PLANNING_5G_OAM_VLAN_IPV6",
-    ),
+    "srbts_vlan_id_oam": ("CODE_IP_SERVICE_PLANNING_5G_OAM_VLAN_IPV6",),
     "srbts_ip_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_IP_IPV4",),
     "srbts_ip_gw_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_GW_IPV4",),
     "srbts_mask_sbts_oam_ipv4": ("CODE_IP_SERVICE_PLANNING_4G_OAM_SUBNET_IPV4",),
@@ -75,10 +72,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
         "CODE_IP_SERVICE_PLANNING_4G_OAM_GW_IPV6",
         "CODE_IP_SERVICE_PLANNING_5G_OAM_GW_IPV6",
     ),
-    "srbts_mask_sbts_oam_ipv6": (
-        "CODE_IP_SERVICE_PLANNING_4G_OAM_SUBNET_IPV6",
-        "CODE_IP_SERVICE_PLANNING_5G_OAM_SUBNET_IPV6",
-    ),
+    "srbts_mask_sbts_oam_ipv6": ("CODE_IP_SERVICE_PLANNING_5G_OAM_SUBNET_IPV6",),
     "srbts_vlan_id_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_VLAN_IPV4",),
     "srbts_ip_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_IP_IPV4",),
     "srbts_ip_gw_sbts_2g": ("CODE_IP_SERVICE_PLANNING_2G_BTS_GW_IPV4",),
@@ -119,8 +113,8 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "lncel_name": ("Cell Name",),
     "lncel_pmax": ("Cell Power",),
     "nbiotmode": ("NB-IOT Mode", "NB IoT Mode"),
-    "lnrelg_ci": ("lnrelg_ci",),
-    "lnrelg_lac": ("lnrelg_lac",),
+    "lnrelg_ci": ("LNADJG_CELL_ID", "lnrelg_ci"),
+    "lnrelg_lac": ("LNADJG_LAC", "lnrelg_lac"),
     "nrcel_sector": ("Sector ID",),
     "nrcel_mcc": ("MCC",),
     "nrcel_mnc": ("MNC",),
@@ -153,6 +147,68 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "lnadjg_mcc": ("LNADJG_MCC",),
     "lnadjg_mnc": ("LNADJG_MNC",),
 }
+
+E2E_FLAG_BY_TARGET = {
+    "srbts_vlan_id_2g": "2gipv4",
+    "srbts_ip_sbts_2g": "2gipv4",
+    "srbts_ip_gw_sbts_2g": "2gipv4",
+    "srbts_mask_sbts_2g": "2gipv4",
+    "lnbts_vlan_id_4g_c": "4gipv4",
+    "lnbts_ip_sbts_4g_c_ipv4": "4gipv4",
+    "lnbts_ip_gw_sbts_4g_c_ipv4": "4gipv4",
+    "lnbts_mask_sbts_4g_c_ipv4": "4gipv4",
+    "lnbts_vlan_id_4g_u": "4gipv4",
+    "lnbts_ip_sbts_4g_u_ipv4": "4gipv4",
+    "lnbts_ip_gw_sbts_4g_u_ipv4": "4gipv4",
+    "lnbts_mask_sbts_4g_u_ipv4": "4gipv4",
+    "lnbts_ip_sbts_4g_c_ipv6": "4gipv6",
+    "lnbts_ip_gw_sbts_4g_c_ipv6": "4gipv6",
+    "lnbts_mask_sbts_4g_c_ipv6": "4gipv6",
+    "lnbts_ip_sbts_4g_u_ipv6": "4gipv6",
+    "lnbts_ip_gw_sbts_4g_u_ipv6": "4gipv6",
+    "lnbts_mask_sbts_4g_u_ipv6": "4gipv6",
+    "nrbts_vlan_id_5g_ng_c": "5g",
+    "nrbts_ip_sbts_5g_ng_c": "5g",
+    "nrbts_ip_gateway_5g_ng_c": "5g",
+    "nrbts_mask_5g_ng_c": "5g",
+    "nrbts_vlan_id_5g_ng_u": "5g",
+    "nrbts_ip_sbts_5g_ng_u": "5g",
+    "nrbts_ip_gateway_5g_ng_u": "5g",
+    "nrbts_mask_5g_ng_u": "5g",
+    "srbts_ip_sbts_oam_ipv4": "mplaneipv4",
+    "srbts_ip_gw_sbts_oam_ipv4": "mplaneipv4",
+    "srbts_mask_sbts_oam_ipv4": "mplaneipv4",
+    "srbts_ip_sbts_oam_ipv6": "mplaneipv6",
+    "srbts_ip_gw_sbts_oam_ipv6": "mplaneipv6",
+    "srbts_mask_sbts_oam_ipv6": "mplaneipv6",
+}
+
+def e2e_enabled(target: str, csv_row: dict[str, str]) -> bool:
+    normalized_target = norm(target)
+    if normalized_target == norm("srbts_vlan_id_oam"):
+        return any(csv_row.get(flag, "").strip().upper() == "Y" for flag in ("mplaneipv4", "mplaneipv6"))
+    flag = next((value for key, value in E2E_FLAG_BY_TARGET.items() if norm(key) == normalized_target), None)
+    if flag in {"2gipv4", "4gipv4", "4gipv6"}:
+        return csv_row.get(flag, "").strip().upper() == "Y"
+    return flag is None or csv_row.get(flag, "").strip().upper() == "Y"
+
+
+MASK_PREFIX_TARGETS = {
+    "srbts_mask_sbts_oam_ipv4",
+    "srbts_mask_sbts_2g",
+    "lnbts_mask_sbts_4g_c_ipv4",
+    "lnbts_mask_sbts_4g_u_ipv4",
+}
+
+
+def subnet_prefix(value: Any) -> Any:
+    if value in (None, ""):
+        return value
+    text = str(value).strip()
+    if "/" in text:
+        suffix = text.rsplit("/", 1)[1].strip()
+        return int(suffix) if suffix.isdigit() else suffix
+    return value
 
 
 def norm(value: Any) -> str:
@@ -205,6 +261,8 @@ def read_csv(path: Path) -> list[dict[str, str]]:
                    if header and index < len(values)}
             # Site codes are always read from Column A, even if its header differs.
             row["sitecode"] = (values[0] or "").strip()
+            row["2g"] = "Y" if any(row.get(key, "").strip().upper() == "Y" for key in ("2gipv4", "2gipv6", "2g")) else "N"
+            row["4g"] = "Y" if any(row.get(key, "").strip().upper() == "Y" for key in ("4gipv4", "4gipv6", "4g")) else "N"
             if row["sitecode"]:
                 output.append(row)
         if not output:
@@ -313,14 +371,21 @@ def get_from_headings(record: dict[str, Any], headings: tuple[str, ...]) -> Any:
 def make_output_record(sheet: str, record: dict[str, Any], csv_row: dict[str, str], e2e: dict[str, Any]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for target in ALIASES:
-        if target == "mrbts_id_to_merge":
+        if target == "mrbts_id_to_merge" and csv_row.get("4grf", "").strip().upper() == "Y":
+            value = None
+        elif target == "mrbts_id_to_merge":
             lnbts_id = get(record, "enodebid")
             merge_id = record.get(norm("Merging Site-MRBTSID"))
             ids = [id_text(value) for value in (lnbts_id, merge_id) if id_text(value)]
             value = "/".join(ids) if ids else None
         else:
             value = get(record, target)
-        if value is None:
+        if target in MASK_PREFIX_TARGETS and e2e_enabled(target, csv_row):
+            e2e_value = get_from_headings(e2e, ALIASES.get(target, (target,)))
+            if e2e_value is not None:
+                value = e2e_value
+            value = subnet_prefix(value)
+        if value is None and e2e_enabled(target, csv_row):
             headings = ALIASES.get(target, (target,))
             if target in {"srbts_ip_sbts_oam_ipv6", "srbts_ip_gw_sbts_oam_ipv6", "srbts_mask_sbts_oam_ipv6"} and csv_row.get("5g", "").strip().upper() == "Y":
                 headings = tuple(sorted(headings, key=lambda heading: "5g" not in norm(heading)))
@@ -328,6 +393,9 @@ def make_output_record(sheet: str, record: dict[str, Any], csv_row: dict[str, st
         if value is not None:
             result[norm(target)] = value
     for key, value in e2e.items():
+        target = norm(key)
+        if not e2e_enabled(target, csv_row):
+            continue
         result.setdefault(key, value)
     code = csv_row.get("sitecode", "")
     result["sitecode"] = code
@@ -372,14 +440,30 @@ def append_records(ws, records: list[dict[str, Any]], csv_by_code: dict[str, dic
                 # Alias-based lookup also allows differently named source sheets.
                 target = header
                 source_value = record.get(header)
-                if source_value is None:
+                if source_value is None and e2e_enabled(header, csv_row):
                     source_value = e2e.get(header)
                 value = source_value
-            if "ipv6" in header and csv_row.get("mplaneipv6", "").strip().upper() != "Y":
+            if header == "srbtsvlanidoam" and not e2e_enabled("srbts_vlan_id_oam", csv_row):
                 value = None
+            if ws.title == "srbts" and header == "mrbtsidtomerge" and csv_row.get("4grf", "").strip().upper() == "Y":
+                value = None
+            mplane_flag = next((flag for target, flag in E2E_FLAG_BY_TARGET.items() if norm(target) == header), None)
+            if mplane_flag in {"mplaneipv4", "mplaneipv6"} and csv_row.get(mplane_flag, "").strip().upper() != "Y":
+                value = None
+            if header in {"lnrelgci", "lnrelglac"} and isinstance(value, str):
+                value = value.replace("|", "/")
+            if header in {
+                "srbtsnumberoftrx900", "srbtspertrxpower900",
+                "srbtsnumberoftrx1800", "srbtspertrxpower1800",
+                "lnadjgbcch", "lnadjgcellid", "lnadjgncc", "lnadjgbcc",
+                "lnadjglac", "lnadjgrac",
+            } and isinstance(value, str):
+                value = value.replace("|", "/")
+            if header in {"lnadjgmcc", "lnadjgmnc"} and isinstance(value, str):
+                value = value.split("|", 1)[0].strip()
+            if header == "srbtsipomusig" and isinstance(value, str):
+                value = value.replace("\"", "").replace("'", "").strip()
             if header in two_g_fields and csv_row.get("2g", "").strip().upper() != "Y":
-                value = None
-            if csv_row.get("5g", "").strip().upper() == "Y" and header in four_g_ip_fields | srbts_4g_oam_ipv4_fields:
                 value = None
             if ws.title == "srbts" and header == "srbtsconfiguration":
                 value = None
@@ -406,7 +490,7 @@ def generate(csv_path: Path, e2e_path: Path, har_path: Path, template_path: Path
     if progress:
         progress("Fetching technical data from the HAR RF+2G master...")
     har = load_workbook(har_path, data_only=True, read_only=True)
-    need_4g_cells = any(row.get("4g", "").strip().upper() == "Y" and row.get("5g", "").strip().upper() != "Y" for row in inputs)
+    need_4g_cells = any(row.get("4grf", "").strip().upper() == "Y" for row in inputs)
     need_5g_cells = any(row.get("5g", "").strip().upper() == "Y" for row in inputs)
     need_2g_data = any(row.get("2g", "").strip().upper() == "Y" for row in inputs)
     needed_sources = ["site"]
@@ -467,19 +551,28 @@ def generate(csv_path: Path, e2e_path: Path, har_path: Path, template_path: Path
                 problems.append(f"{csv_row['sitecode']}: NSS ID HAR aur E2E Summary dono mein resolve nahi hua")
         site_records.append({**details, "site_code": csv_row["sitecode"]})
         srbts_records.append(details)
-        if csv_row.get("4g", "").strip().upper() == "Y" or csv_row.get("5g", "").strip().upper() == "Y":
-            lnbts_records.append(details)
+        # Always emit the LNBTS identity row so its RF master fields are present
+        # for every selected site, regardless of the technology flags.
+        lnbts_records.append(details)
         if csv_row.get("5g", "").strip().upper() == "Y":
             nrbts_records.append(details)
 
-        for mode, source_key, destination in (("4g", "lncel", lncel_records), ("5g", "nrcel", nrcel_records)):
-            if csv_row.get(mode, "").strip().upper() != "Y":
-                continue
-            if mode == "4g" and csv_row.get("5g", "").strip().upper() == "Y":
+        for mode, source_key, destination, flag_key in (("4g", "lncel", lncel_records, "4grf"), ("5g", "nrcel", nrcel_records, "5g")):
+            if csv_row.get(flag_key, "").strip().upper() != "Y":
                 continue
             matched = [row for row in source_records[source_key] if norm(get(row, "site_code")) == code]
             if not matched:
                 problems.append(f"{csv_row['sitecode']}: {mode.upper()} Y hai, lekin {HAR_SHEETS[source_key]} mein data nahi mila")
+            elif mode == "4g" and csv_row.get("2g", "").strip().upper() == "Y":
+                two_g = two_g_by_code.get(code, {})
+                matched = [
+                    {
+                        **row,
+                        norm("lnrelg_ci"): two_g.get(norm("LNADJG_CELL_ID")),
+                        norm("lnrelg_lac"): two_g.get(norm("LNADJG_LAC")),
+                    }
+                    for row in matched
+                ]
             destination.extend(matched)
 
         if csv_row.get("2g", "").strip().upper() == "Y":
