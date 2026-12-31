@@ -9,7 +9,8 @@ from ciq_core import generate, output_circle_prefix, read_csv
 
 
 st.set_page_config(page_title="CIQ Output Generator", page_icon="📊")
-st.title("CIQ Output Generator")
+st.title("5G CIQ Output")
+st.markdown("**Nokia**")
 
 
 
