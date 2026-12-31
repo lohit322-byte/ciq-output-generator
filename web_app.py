@@ -10,7 +10,10 @@ from ciq_core import generate, output_circle_prefix, read_csv
 
 st.set_page_config(page_title="CIQ Output Generator", page_icon="📊")
 st.title("5G CIQ Output")
-st.markdown("**Nokia**")
+st.markdown(
+    "<h2 style='color:#0066CC; margin-top:-12px;'>Nokia</h2>",
+    unsafe_allow_html=True,
+)
 
 
 
